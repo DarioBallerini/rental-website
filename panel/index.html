@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aquiles panel demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,100..125,800..900&family=Exo+2:ital,wght@1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the owner's counter screen, glanced at between customers
+   IDEA the day sheet behind the counter: who comes, what leaves, what's left
+   PICTURE today's pick-up timeline with gear photos, beside a live stock column
+   COLOUR white cards on ice #eef4f6, charcoal sidebar, logo teal #5ab4c8 for actions, amber for what needs attention
+   TYPE Inter for the tool, Archivo expanded italic only for big numbers and titles
+   LAYOUT sidebar + main on desktop; bottom tab bar on phone; main = timeline 2/3 + stock 1/3 */
+:root{color-scheme:light;--ink:#1d1f22;--ink2:#4a5257;--mut:#6f7a80;--line:#e1e9ec;--bg:#eef4f6;--card:#fff;--teal:#5ab4c8;--tealD:#1d7389;--tealS:#e3f2f6;--amber:#b45309;--amberS:#fdf1de;--green:#1f7a52;--greenS:#e1f3ea;--red:#b42318;--r:16px;--disp:'Archivo',Inter,sans-serif}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+img{display:block;max-width:100%}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+.side{background:var(--ink);color:#dfe8eb;padding:22px 16px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}
+.side .logo{width:132px;margin:0 6px;color:#fff}
+.side .logo svg{width:100%;height:auto;overflow:visible}
+.nav{display:grid;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;background:none;border:0;color:#b8c5ca;padding:11px 12px;border-radius:12px;font-weight:600;text-align:left;min-height:44px}
+.nav button svg{width:20px;height:20px;flex:none}
+.nav button[aria-current=true]{background:rgba(90,180,200,.16);color:#fff}
+.nav button[aria-current=true] svg{color:var(--teal)}
+.nav .cnt{margin-left:auto;background:var(--amber);color:#fff;font-size:12px;border-radius:999px;padding:1px 8px}
+.side-ft{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.side-ft .av{background:var(--teal);color:var(--ink)}
+.side-ft small{display:block;color:#8d9ca2}
+main{padding:28px clamp(16px,3vw,40px) 48px;max-width:1280px;width:100%}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px}
+h1{font:italic 850 clamp(30px,3.4vw,42px)/1 var(--disp);font-stretch:118%;letter-spacing:-.02em;margin:0}
+.top p{margin:6px 0 0;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border-radius:var(--r);padding:16px 18px;border:1px solid var(--line)}
+.kpi span{color:var(--mut);font-size:13px;font-weight:500}
+.kpi b{display:block;font:italic 850 34px/1.1 var(--disp);font-stretch:115%;margin-top:6px;white-space:nowrap}
+.kpi.warn{background:var(--amberS);border-color:#f5dcb3}.kpi.warn b{color:var(--amber)}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.card-h h2{font-size:16px;margin:0}
+.card-h small{color:var(--mut)}
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;color:var(--ink2);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.res{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line);align-items:start}
+.res:last-child{border-bottom:0}
+.res.is-done{opacity:.55}
+.hr{font:italic 850 20px/1 var(--disp);font-stretch:110%;padding-top:4px}
+.hr small{display:block;font:500 12px/1.4 Inter,sans-serif;color:var(--mut);margin-top:4px}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who b{font-size:15px}
+.who .cc{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.gear{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+.chip-g{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:4px 10px 4px 4px;font-size:13px;font-weight:500}
+.chip-g img{width:34px;height:34px;border-radius:7px;object-fit:cover}
+.meta{font-size:13px;color:var(--mut)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.ok{background:var(--greenS);color:var(--green)}.st.pend{background:var(--amberS);color:var(--amber)}.st.done{background:var(--bg);color:var(--mut)}.st.can{background:#fde8e6;color:var(--red)}
+.acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.empty{padding:28px 18px;color:var(--mut)}
+.stock{padding:6px 18px 14px}
+.srow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.srow b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;border-radius:4px;background:var(--bg);display:flex;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%}
+.bar .o{background:var(--ink)}.bar .r{background:var(--teal)}
+.srow .n{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.srow .n small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);padding:0 18px 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.alert{margin:14px 18px 0;background:var(--amberS);border-radius:12px;padding:12px 14px;font-size:14px;color:#7a3e06}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.item{overflow:hidden}
+.item figure{margin:0;aspect-ratio:16/10;position:relative}
+.item figure img{width:100%;height:100%;object-fit:cover}
+.item .tag{position:absolute;left:10px;top:10px;background:rgba(29,31,34,.82);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.item .bd{padding:14px 16px 16px}
+.item h3{margin:0 0 10px;font-size:16px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin:12px 0}
+.nums div{background:var(--bg);border-radius:10px;padding:8px 4px}
+.nums b{display:block;font:italic 850 22px/1 var(--disp);font-stretch:112%}
+.nums small{color:var(--mut);font-size:12px}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--mut)}
+.stepper div{display:flex;align-items:center;gap:6px}
+.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.stepper output{min-width:2ch;text-align:center;font-weight:700;color:var(--ink)}
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.cal-h{display:flex;align-items:center;gap:8px}
+.cal-h b{min-width:9.5em;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:16px 18px 18px}
+.cal .dw{font-size:12px;color:var(--mut);text-align:center;font-weight:600}
+.day{aspect-ratio:1/.86;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-weight:600;font-size:14px;min-height:46px}
+.day small{font-size:11px;color:var(--mut);font-weight:500}
+.day .occ{height:5px;border-radius:3px;background:var(--bg);overflow:hidden}
+.day .occ i{display:block;height:100%;background:var(--teal)}
+.day.today{border:2px solid var(--ink)}
+.day.blk{background:repeating-linear-gradient(135deg,#f4f6f7 0 6px,#fff 6px 12px);color:var(--mut);border-style:dashed}
+.day.blk small{color:var(--red)}
+.day:disabled{opacity:.35;cursor:default}
+.f{display:grid;gap:6px;padding:16px 18px}
+.f label{font-size:13px;font-weight:600;color:var(--mut)}
+select,input{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:15px}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1f22' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center/15px 15px;cursor:pointer}
+.blist{padding:0 18px 16px;display:grid;gap:8px}
+.blist div{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.link{background:none;border:0;color:var(--tealD);font-weight:600;font-size:13px;padding:4px}
+.seasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.season{padding:16px 18px}
+.season b{display:block;font-size:15px}
+.season small{color:var(--mut);display:block;margin-bottom:10px}
+.season .pct{display:flex;align-items:center;gap:8px}
+.season input{width:84px;text-align:right}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:600;color:var(--mut);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th.n,td.n{text-align:right}
+.pname{display:flex;align-items:center;gap:12px;font-weight:600;min-width:200px}
+.pname img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.pname small{display:block;color:var(--mut);font-weight:500}
+td input{width:7.5em;text-align:right;font-variant-numeric:tabular-nums}
+.low{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-weight:600;z-index:40;transition:.2s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sample{color:var(--mut);font-size:13px;margin-top:18px}
+.drules{display:grid;gap:8px;padding:14px 18px}
+.drule{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.drule input{width:72px;text-align:right;min-height:38px}
+.drule .link{margin-left:auto}
+.tabbar{display:none}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.cal-wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:12px 16px}
+ .side .logo{width:96px;margin:0}
+ .side .nav{display:none}
+ .side-ft{margin:0;padding:6px 10px}
+ main{padding:20px 16px 96px}
+ .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+ .tabbar button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-height:52px;padding:4px}
+ .tabbar svg{width:22px;height:22px}
+ .tabbar button[aria-current=true]{color:var(--ink)}
+ .tabbar button[aria-current=true] svg{color:var(--tealD)}
+ .res{grid-template-columns:48px minmax(0,1fr)}
+ .acts{grid-column:2;flex-direction:row;flex-wrap:wrap}
+ .seasons{grid-template-columns:minmax(0,1fr)}
+ .kpi b{font-size:clamp(22px,7vw,34px)}
+ .tabbar .cnt{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="side">
+  <div class="logo"><svg viewBox="0 0 420 300" role="img" aria-label="Aquiles Rental & Outdoors"><path d="M196 6 L372 206 L40 224 Z" fill="#0f1112" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M196 34 L262 108 L276 136 L330 186 L298 178 L268 150 L248 166 L224 122 L204 128 L176 176 L158 150 L130 156 L92 196 Z" fill="#f4f8fa"/><g transform="skewX(-12)" style="font:900 italic 112px 'Exo 2',sans-serif;letter-spacing:-2px"><text x="62" y="252" fill="none" stroke="#0f1112" stroke-width="26" stroke-linejoin="round">aquiles</text><text x="62" y="252" fill="none" stroke="#f4f8fa" stroke-width="10" stroke-linejoin="round">aquiles</text><text x="62" y="252" fill="#5ab4c8">aquiles</text></g><text x="150" y="292" fill="currentColor" style="font:800 30px 'Archivo',sans-serif">Rental &amp; Outdoors</text></svg></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-ft"><span class="av">AR</span><div><b>Ariel</b><small>Aquiles</small></div></div>
+ </aside>
+ <main id="app"></main>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const IC={
+hoy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+inventario:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>',
+calendario:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+precios:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>',
+r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>'};
+const VIEWS=[['hoy','Hoy'],['inventario','Inventario'],['calendario','Calendario'],['precios','Precios']];
+const EQ=[
+{id:'mtb',n:'Mountain bike rodado 29',c:'Bicis',stock:8,img:'img/mtb.jpg',dia:28000},
+{id:'tour',n:'Bici de travesía 7 Lagos',c:'Bicis',stock:4,img:'img/travesia.jpg',dia:36000},
+{id:'kid',n:'Bici infantil',c:'Bicis',stock:3,img:'img/infantil.jpg',dia:18000},
+{id:'k1',n:'Kayak simple',c:'Kayaks',stock:4,img:'img/kayak-simple.jpg',dia:40000},
+{id:'k2',n:'Kayak doble',c:'Kayaks',stock:3,img:'img/kayak-doble.jpg',dia:60000},
+{id:'bronce',n:'Equipo Bronce',c:'Esquí',stock:10,img:'img/esqui-bronce.jpg',dia:45000},
+{id:'plata',n:'Equipo Plata',c:'Esquí',stock:8,img:'img/esqui-plata.jpg',dia:60000},
+{id:'junior',n:'Equipo Junior',c:'Esquí',stock:6,img:'img/esqui-junior.jpg',dia:32000},
+{id:'snow',n:'Snowboard con botas',c:'Esquí',stock:5,img:'img/snowboard.jpg',dia:55000}];
+const OUT={mtb:3,tour:1,kid:1,k1:0,k2:0,bronce:0,plata:0,junior:0,snow:0};
+const TODAY=new Date();TODAY.setHours(12,0,0,0);
+let RES=[
+{id:1,d:0,h:'09:30',who:'Lucía Fernández',cc:'+54',items:[['mtb',2]],days:3,size:'Cuadros M y S',st:'senada',tot:100800,dep:30200},
+{id:2,d:0,h:'10:00',who:'João Pereira',cc:'+55',items:[['tour',2]],days:6,size:'Cuadros L y M',st:'confirmo',tot:235200},
+{id:3,d:0,h:'11:30',who:'Emma Clarke',cc:'+44',items:[['k2',1]],days:1,size:'Entrega en Lago Correntoso',st:'pendiente',tot:42000,vence:'hoy 10:30',mail:'emma.clarke@example.com'},
+{id:4,d:0,h:'16:00',who:'Martín Sosa',cc:'+54',items:[['mtb',1],['kid',1]],days:1,size:'Cuadro L · infantil rodado 24',st:'retirado',tot:32200,dep:9700},
+{id:5,d:1,h:'09:00',who:'Camila Rojas',cc:'+56',items:[['k1',2]],days:3,size:'Entrega en Bahía Manzano',st:'pendiente',tot:147000,vence:'hoy 21:00',mail:'camila.rojas@example.com'},
+{id:6,d:1,h:'10:30',who:'Familia Gómez',cc:'+54',items:[['mtb',3],['kid',1]],days:3,size:'Cuadros L, M, M · infantil rodado 20',st:'senada',tot:183400,dep:55000},
+{id:7,d:1,h:'15:00',who:'Pedro Alves',cc:'+55',items:[['tour',1]],days:1,size:'Cuadro M',st:'pendiente',tot:25200,vence:'mañana 15:00',mail:'pedro.alves@example.com'}];
+let view='hoy',dayTab=0,blocked={},blockEq='todos',month=new Date(TODAY.getFullYear(),TODAY.getMonth(),1),mult={media:85,baja:70},DESC=[{desde:3,pct:10},{desde:6,pct:20}];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
+const money=v=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(v);
+const fd=(d,o)=>new Intl.DateTimeFormat('es-AR',o).format(d);
+const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const eq=id=>EQ.find(e=>e.id===id);
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),3400)};
+const ST={senada:['Seña pagada','ok'],confirmo:['Confirmada por vos','ok'],pendiente:['Sin seña · falta tu OK','pend'],retirado:['Entregado','done'],cancelada:['Cancelada','can']};
+const AVC=['#e3f2f6','#fdf1de','#e1f3ea','#ece6f7','#fde8e6'];
+const pend=()=>RES.filter(r=>r.st==='pendiente').length;
+const reservedTom=id=>RES.filter(r=>r.d===1&&r.st!=='cancelada').reduce((s,r)=>s+r.items.filter(i=>i[0]===id).reduce((a,i)=>a+i[1],0),0);
+
+function navs(){const n=VIEWS.map(([k,l])=>`<button data-v="${k}" aria-current="${k===view}">${IC[k]}<span>${l}</span>${k==='hoy'&&pend()?`<span class="cnt">${pend()}</span>`:''}</button>`).join('');$('#nav').innerHTML=n;$('#tabbar').innerHTML=n;$$('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)})}
+
+function hoy(){const act=RES.filter(r=>r.st!=='cancelada'),today=act.filter(r=>r.d===0);
+const kp=[['Retiros por entregar hoy',today.filter(r=>r.st!=='retirado').length],['Devoluciones hoy',2],['Sin seña por confirmar',pend(),'warn'],['Reservado para hoy',money(today.reduce((s,r)=>s+r.tot,0))]];
+const list=RES.filter(r=>r.d===dayTab).map((r,i)=>{const [lab,cls]=ST[r.st];return `<div class="res ${r.st==='retirado'||r.st==='cancelada'?'is-done':''}"><div class="hr">${r.h}<small>${r.days} ${r.days>1?'días':'día'}</small></div>
+<div><div class="who"><span class="av" style="background:${AVC[r.id%5]}">${ini(r.who)}</span><b>${r.who}</b><span class="cc">${r.cc}</span><span class="st ${cls}">${lab}</span></div>
+<div class="gear">${r.items.map(([id,q])=>`<span class="chip-g"><img src="${eq(id).img}" alt="">${q} × ${eq(id).n}</span>`).join('')}</div>
+<div class="meta">${r.size} · ${money(r.tot)}${r.dep?` · seña ${money(r.dep)}`:''}${r.st==='pendiente'?` · <b style="color:var(--amber)">se libera ${r.vence} si no la confirmás</b>`:''}</div></div>
+<div class="acts">${r.st==='pendiente'?`<button class="btn sm pri" data-a="conf" data-id="${r.id}">${IC.check}Confirmar</button><button class="btn sm" data-a="wa" data-id="${r.id}">${IC.wa}Escribir</button>`:''}${(r.st==='senada'||r.st==='confirmo')&&r.d===0?`<button class="btn sm dark" data-a="ret" data-id="${r.id}">${IC.check}Entregado</button>`:''}${r.st!=='retirado'&&r.st!=='cancelada'?`<button class="link" data-a="can" data-id="${r.id}">Cancelar</button>`:''}</div></div>`}).join('')||'<p class="empty">Sin reservas.</p>';
+const stock=EQ.filter(e=>e.c!=='Esquí').map(e=>{const o=OUT[e.id],t=reservedTom(e.id),free=Math.max(0,e.stock-o);return `<div class="srow"><img src="${e.img}" alt=""><div><b>${e.n}</b><div class="bar"><i class="o" style="width:${o/e.stock*100}%"></i><i class="r" style="width:${Math.min(t,free)/e.stock*100}%"></i></div></div><div class="n">${free}/${e.stock}<small>libres</small></div></div>`}).join('');
+app.innerHTML=`<div class="top"><div><h1>Buen día, Ariel</h1><p>${fd(TODAY,{weekday:'long',day:'numeric',month:'long'})} · temporada baja</p></div><button class="btn dark" data-goto="calendario">${IC.calendario}Bloquear un día</button></div>
+<div class="kpis">${kp.map(([l,v,c])=>`<div class="kpi ${c||''}"><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+<div class="grid"><section class="card"><div class="card-h"><h2>Retiros</h2><div class="seg"><button data-day="0" aria-pressed="${dayTab===0}">Hoy</button><button data-day="1" aria-pressed="${dayTab===1}">Mañana</button></div></div>${list}</section>
+<section class="card"><div class="card-h"><h2>Stock de hoy</h2><small>Esquí: fuera de temporada</small></div><div class="stock">${stock}</div><div class="legend"><span><i style="background:var(--ink)"></i>Afuera</span><span><i style="background:var(--teal)"></i>Reservado mañana</span></div>
+${pend()?`<div class="alert" style="margin-bottom:16px">${pend()} reservas sin seña esperan tu OK. Te llegan por WhatsApp con todos los datos; tocá Confirmar y al turista le llega el detalle por mail. Si no la confirmás a tiempo, el equipo vuelve al stock solo.</div>`:''}</section></div>
+<p class="sample">Demo con reservas, clientes y precios de ejemplo.</p>`;
+$$('[data-day]').forEach(b=>b.onclick=()=>{dayTab=+b.dataset.day;render()});
+$$('[data-goto]').forEach(b=>b.onclick=()=>{view=b.dataset.goto;render()});
+$$('[data-a]').forEach(b=>b.onclick=()=>{const r=RES.find(x=>x.id===+b.dataset.id),a=b.dataset.a;
+ if(a==='conf'){r.st='confirmo';toast(`Confirmada. ${r.who.split(' ')[0]} recibe el detalle por mail en ${r.mail}`)}
+ if(a==='ret'){r.st='retirado';r.items.forEach(([id,q])=>OUT[id]+=q);toast(`${r.who}: equipos entregados`)}
+ if(a==='can'){r.st='cancelada';toast(`Reserva de ${r.who} cancelada. El stock se liberó`)}
+ if(a==='wa'){toast(`Se abre WhatsApp con ${r.who}`)}render()})}
+
+function inventario(){app.innerHTML=`<div class="top"><div><h1>Inventario</h1><p>Lo que tenés, lo que está afuera y lo que ya está reservado para mañana.</p></div></div>
+<div class="inv">${EQ.map(e=>{const o=OUT[e.id],free=Math.max(0,e.stock-o);return `<article class="card item"><figure><img src="${e.img}" alt=""><span class="tag">${e.c}</span></figure><div class="bd"><h3>${e.n}</h3>
+<div class="bar"><i class="o" style="width:${o/e.stock*100}%"></i><i class="r" style="width:${Math.min(reservedTom(e.id),free)/e.stock*100}%"></i></div>
+<div class="nums"><div><b>${free}</b><small>Libres</small></div><div><b>${o}</b><small>Afuera</small></div><div><b>${reservedTom(e.id)}</b><small>Mañana</small></div></div>
+<div class="stepper"><span>Total en el local</span><div><button data-m="${e.id}" aria-label="Uno menos">−</button><output>${e.stock}</output><button data-p="${e.id}" aria-label="Uno más">+</button></div></div></div></article>`}).join('')}</div>
+<p class="sample">Con + y − sumás un equipo nuevo o sacás uno que se rompió. La página del turista solo ofrece lo que está libre.</p>`;
+$$('[data-p]').forEach(b=>b.onclick=()=>{eq(b.dataset.p).stock++;render();toast('Stock actualizado')});
+$$('[data-m]').forEach(b=>b.onclick=()=>{const e=eq(b.dataset.m);if(e.stock>OUT[e.id]){e.stock--;render();toast('Stock actualizado')}})}
+
+function calendario(){const y=month.getFullYear(),m=month.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();let cells='';
+for(let i=0;i<first;i++)cells+='<span></span>';
+for(let d=1;d<=n;d++){const dt=new Date(y,m,d,12),k=key(dt),past=dt<TODAY&&k!==key(TODAY),b=blocked[k],occ=((d*37+m*11)%9)*11;
+cells+=`<button class="day ${b?'blk':''} ${k===key(TODAY)?'today':''}" data-k="${k}" ${past?'disabled':''} aria-pressed="${!!b}">${d}${b?`<small>${b==='todos'?'Cerrado':eq(b).n.split(' ')[0]}</small>`:`<span class="occ"><i style="width:${past?0:occ}%"></i></span>`}</button>`}
+const bl=Object.entries(blocked).sort();
+app.innerHTML=`<div class="top"><div><h1>Calendario</h1><p>Tocá un día para cerrarlo. La barra celeste muestra qué tan lleno está.</p></div></div>
+<div class="cal-wrap"><section class="card"><div class="card-h"><div class="cal-h"><button class="btn sm" id="prev" aria-label="Mes anterior">${IC.l}</button><b>${(s=>s[0].toUpperCase()+s.slice(1))(fd(month,{month:'long',year:'numeric'}))}</b><button class="btn sm" id="next" aria-label="Mes siguiente">${IC.r}</button></div></div>
+<div class="cal">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<span class="dw">${x}</span>`).join('')}${cells}</div></section>
+<section class="card"><div class="f"><label for="eqs">Qué bloquear al tocar un día</label><select id="eqs"><option value="todos">Todo el local</option>${EQ.map(e=>`<option value="${e.id}">${e.n}</option>`).join('')}</select></div>
+<div class="card-h" style="border-top:1px solid var(--line)"><h2>Días bloqueados</h2><small>${bl.length}</small></div><div class="blist" style="padding-top:12px">${bl.length?bl.map(([k,v])=>{const [yy,mm,dd]=k.split('-');return `<div><span>${fd(new Date(yy,mm-1,dd),{weekday:'short',day:'numeric',month:'short'})} · ${v==='todos'?'Todo el local':eq(v).n}</span><button class="link" data-un="${k}">Abrir</button></div>`}).join(''):'<p class="meta">Ningún día bloqueado.</p>'}</div></section></div>`;
+$('#eqs').value=blockEq;$('#eqs').onchange=e=>blockEq=e.target.value;
+$('#prev').onclick=()=>{month=new Date(y,m-1,1);render()};$('#next').onclick=()=>{month=new Date(y,m+1,1);render()};
+$$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(blocked[k])delete blocked[k];else{blocked[k]=blockEq;toast('Día bloqueado. Las reservas que ya existen se mantienen')}render()});
+$$('[data-un]').forEach(b=>b.onclick=()=>{delete blocked[b.dataset.un];render()})}
+
+function precios(){const r5=v=>Math.round(v/500)*500,disc=n=>DESC.filter(x=>n>=x.desde).reduce((m,x)=>Math.max(m,x.pct),0);
+const ej=(e,n,k)=>money(r5(e.dia*n*(k==='alta'?100:mult[k])/100*(1-disc(n)/100)));
+app.innerHTML=`<div class="top"><div><h1>Precios</h1><p>Cargás un precio por día en temporada alta. Las otras temporadas y los descuentos por cantidad de días se calculan solos.</p></div></div>
+<div class="seasons"><div class="card season"><b>Temporada alta</b><small>Enero, febrero y julio</small><div class="pct"><b style="font-size:22px">100%</b></div></div>
+${[['media','Temporada media','Diciembre, marzo y agosto'],['baja','Temporada baja','El resto del año']].map(([k,n,w])=>`<div class="card season"><b>${n}</b><small>${w}</small><div class="pct"><input id="m-${k}" type="number" min="10" max="100" step="5" value="${mult[k]}" aria-label="${n} en porcentaje"><span>% de alta</span></div></div>`).join('')}</div>
+<section class="card" style="margin-bottom:18px"><div class="card-h"><h2>Descuentos por cantidad de días</h2><button class="btn sm" id="addD">+ Agregar</button></div>
+<div class="drules">${DESC.map((d,i)=>`<div class="drule"><span>Desde</span><input type="number" min="2" max="60" value="${d.desde}" data-dd="${i}" aria-label="Desde cuántos días"><span>días,</span><input type="number" min="1" max="90" value="${d.pct}" data-dp="${i}" aria-label="Porcentaje de descuento"><span>% menos</span><button class="link" data-dx="${i}">Quitar</button></div>`).join('')||'<p class="meta" style="padding:0 18px">Sin descuentos.</p>'}</div>
+<p class="meta" style="padding:0 18px 16px">Se aplica el descuento más alto que corresponda. Si una reserva cruza de temporada, cada día se cobra según la suya. El turista ve el total final y la etiqueta del descuento.</p></section>
+<section class="card"><div class="card-h"><h2>Precio por día</h2><small>Ejemplos de lo que paga el turista</small></div><div class="scroll"><table><thead><tr><th>Equipo</th><th class="n">Por día en alta</th><th class="n">1 día en baja</th><th class="n">3 días en media</th><th class="n">7 días en alta</th></tr></thead><tbody>
+${EQ.map(e=>`<tr><td><div class="pname"><img src="${e.img}" alt=""><div>${e.n}<small>${e.c}</small></div></div></td><td class="n"><input type="number" step="500" value="${e.dia}" data-e="${e.id}" aria-label="${e.n}, precio por día en temporada alta"></td><td class="n low" data-x="${e.id}-1-baja">${ej(e,1,'baja')}</td><td class="n low" data-x="${e.id}-3-media">${ej(e,3,'media')}</td><td class="n low" data-x="${e.id}-7-alta">${ej(e,7,'alta')}</td></tr>`).join('')}
+</tbody></table></div></section><p class="sample">Precios de ejemplo en pesos. Se guardan al salir de cada casilla.</p>`;
+$$('[data-e]').forEach(i=>i.onchange=()=>{const e=eq(i.dataset.e);e.dia=+i.value||0;render();toast('Precio guardado')});
+['media','baja'].forEach(k=>$('#m-'+k).onchange=e=>{mult[k]=Math.min(100,Math.max(10,+e.target.value||100));render();toast('Temporada actualizada')});
+$$('[data-dd]').forEach(i=>i.onchange=()=>{DESC[+i.dataset.dd].desde=Math.max(2,+i.value||2);render();toast('Descuento actualizado')});
+$$('[data-dp]').forEach(i=>i.onchange=()=>{DESC[+i.dataset.dp].pct=Math.min(90,Math.max(1,+i.value||1));render();toast('Descuento actualizado')});
+$$('[data-dx]').forEach(b=>b.onclick=()=>{DESC.splice(+b.dataset.dx,1);render()});
+$('#addD').onclick=()=>{const last=DESC[DESC.length-1];DESC.push({desde:last?last.desde+4:3,pct:last?last.pct+5:10});render()}}
+
+const V={hoy,inventario,calendario,precios};
+function render(){navs();V[view]()}
+render();
+}
+</script>
+</body>
+</html>
